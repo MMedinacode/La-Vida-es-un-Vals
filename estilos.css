@@ -125,7 +125,7 @@ nav a:hover,nav a[aria-current]{color:#fff}
 #plato{width:100%;max-width:none;max-height:92dvh;margin:auto 0 0;padding:0;border:0;background:#fff;color:var(--tinta);overflow-y:auto;overscroll-behavior:contain;transition:translate .38s var(--suelta),opacity .25s}
 #plato::backdrop{background:rgb(0 0 0/.72)}
 @starting-style{#plato[open]{translate:0 60px;opacity:0}}
-.vista{display:grid;place-items:center;aspect-ratio:4/3;max-height:55dvh;background:var(--noche);overflow:hidden}
+.vista{display:grid;width:100%;place-items:center;aspect-ratio:4/3;max-height:55dvh;background:var(--noche);overflow:hidden}
 .vista:has(>img){aspect-ratio:1}.vista>img{width:100%;height:100%;object-fit:cover}
 .vista.logo{aspect-ratio:auto;height:170px}.vista svg{width:104px;height:101px;fill:#fff;fill-rule:evenodd}
 .vista .shake{--r:150px;margin-top:44px}
