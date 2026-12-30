@@ -34,9 +34,14 @@ const SIGNOS = [ // nombre, símbolo, fechas, hasta (mes-día), adornos
 const shakes = SIGNOS.map(([s]) => (CARTA.find(c => c.id === 'milkshakes')?.items ?? []).find(i => plano(i[0]).includes(plano(s)))); // el dueño puede reordenarlos o esconder alguno
 const foto = f => { const i = new Image(); i.alt = ''; i.src = `fotos/shakes/${f}.webp`; return i; };
 const vaso = i => 'vaso-' + plano(SIGNOS[i][0]);
+function armar(i) {
+  const capa = document.createElement('div'), lleno = foto(vaso(i)); lleno.className = 'lleno';
+  capa.append(...SIGNOS[i][4].map(([f, x, y, w, g], n) => { const a = foto('adorno-' + f); a.className = 'adorno'; a.style.cssText = `left:${x}%;top:${y}%;width:${w}%;--g:${g}deg;--n:${n}`; return a; }), lleno);
+  return capa;
+}
 let giro = 0, turno = 0;
 async function elegir(i) {
-  const [, , fechas, , adornos] = SIGNOS[i], [nombre, valor, detalle] = shakes[i], este = ++turno;
+  const [, , fechas] = SIGNOS[i], [nombre, valor, detalle] = shakes[i], este = ++turno;
   if (i < 12) { // gira por el lado más corto y deja el signo arriba
     giro += ((-i * 30 - giro) % 360 + 540) % 360 - 180;
     $('#signos').style.setProperty('--giro', giro + 'deg');
@@ -46,8 +51,7 @@ async function elegir(i) {
   $('#ficha').innerHTML = `<h3>${seguro(nombre)}</h3><p class="fechas">${fechas || 'Para cualquier signo'}</p><p class="detalle">${detalle ? seguro(detalle) + '.' : ''}</p><p class="valor">${precio(valor)}</p>`;
   $('#pedir').href = wa(`¡Hola! Quiero el milkshake ${nombre} 😊`);
   // El vaso se llena de abajo hacia arriba y los adornos caen al final, detrás de la crema.
-  const capa = document.createElement('div'), lleno = foto(vaso(i)); lleno.className = 'lleno';
-  capa.append(...adornos.map(([f, x, y, w, g], n) => { const a = foto('adorno-' + f); a.className = 'adorno'; a.style.cssText = `left:${x}%;top:${y}%;width:${w}%;--g:${g}deg;--n:${n}`; return a; }), lleno);
+  const capa = armar(i);
   await Promise.all([...capa.children].map(x => x.decode().catch(() => {}))); // recién se anima con las fotos ya listas
   if (este !== turno) return;
   for (const c of $('#shake').querySelectorAll('div')) { c.className = 'sale'; setTimeout(() => c.remove(), 900); }
@@ -72,23 +76,50 @@ if (parte < 0) $('#signo').hidden = true; else {
   new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); if (!navigator.connection?.saveData) SIGNOS.forEach((s, i) => { if (shakes[i]) for (const f of [vaso(i), ...s[4].map(a => 'adorno-' + a[0])]) foto(f).fetchPriority = 'low'; }); } }, { rootMargin: '300px' }).observe($('#rueda'));
 }
 
+/* ---------- Un producto en grande: se abre al tocarlo ----------
+   La foto es la que sube el dueño en su panel. Sin foto propia se ve el logo: nunca la foto de otro plato. */
+const FOTOS = { chorrillana: 'chorrillana.webp', cheesecake: 'cheesecake.webp', tortas: 'torta.webp' }; // las del local que muestran justo ese producto
+const urlFoto = f => /^https?:/.test(f) ? f : 'fotos/' + f;
+const ventana = $('#plato');
+function verPlato(item, nota) {
+  const [n, p, d, img] = item, f = img || FOTOS[plano(n)], signo = f ? -1 : shakes.indexOf(item), vista = $('#plato-foto');
+  const logo = () => { vista.className = 'vista logo'; vista.innerHTML = '<svg aria-hidden="true"><use href="#taza"/></svg>'; };
+  if (f) {
+    const i = new Image(); i.alt = 'Foto de ' + n; i.onerror = logo; i.src = urlFoto(f);
+    vista.className = 'vista'; vista.replaceChildren(i);
+  } else if (signo >= 0) {
+    const s = document.createElement('div'); s.className = 'shake'; s.append(armar(signo));
+    vista.className = 'vista vaso'; vista.replaceChildren(s);
+  } else logo();
+  const pie = signo >= 0 ? 'Imagen en 3D, no es una foto.' : Array.isArray(p) ? '' : nota;
+  $('#plato-datos').innerHTML = `<h2 id="plato-n">${seguro(n)}</h2>${d ? `<p class="bajada">${seguro(d)}</p>` : ''}${p === null ? '' : `<p class="valor">${Array.isArray(p) ? `<span>Simple ${pesos(p[0])}</span> <span>Doble ${pesos(p[1])}</span>` : precio(p)}</p>`}${pie ? `<p class="nota">${seguro(pie)}</p>` : ''}`;
+  ventana.showModal(); ventana.scrollTop = 0;
+}
+ventana.onclick = e => { if (e.target === ventana || e.target.closest('.cerrar')) ventana.close(); };
+addEventListener('hashchange', () => ventana.close());
+
 /* ---------- Almuerzo de hoy: lo carga el dueño en su panel; si no hay, no se muestra ---------- */
 const hoyAlmuerzo = window.DATOS?.almuerzo;
 if (hoyAlmuerzo) {
   const { dia, platos, incluye, p } = hoyAlmuerzo;
   const poner = (q, t) => { $(q).textContent = t; $(q).hidden = !t; };
   poner('#fecha', new Date(dia + 'T12:00').toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' }));
-  $('#platos').innerHTML = platos.map(i => `<li>${i.img ? `<img src="${seguro(i.img)}" alt="">` : ''}<div><b>${seguro(i.n)}</b>${i.d ? `<small>${seguro(i.d)}</small>` : ''}</div>${i.p ? `<span class="precio">${pesos(i.p)}</span>` : ''}</li>`).join('');
+  $('#platos').innerHTML = platos.map((i, k) => `<li style="--n:${k}">${i.img ? `<img src="${seguro(urlFoto(i.img))}" alt="">` : ''}<button class="ver" type="button">${seguro(i.n)}</button>${i.d ? `<small>${seguro(i.d)}</small>` : ''}${i.p ? `<span class="precio">${pesos(i.p)}</span>` : ''}</li>`).join('');
+  [...$('#platos').children].forEach((li, k) => { const i = platos[k]; li.querySelector('.ver').onclick = () => verPlato([i.n, i.p || null, i.d, i.img]); });
   poner('#incluye', incluye ? 'Incluye: ' + incluye : '');
   poner('#total', p ? pesos(p) : '');
   $('#c-almuerzo').hidden = false;
-  new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); $('.comanda').classList.add('impresa'); } }, { rootMargin: '0px 0px -25%' }).observe($('.comanda'));
+  new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); $('#platos').classList.add('visto'); } }, { rootMargin: '0px 0px -15%' }).observe($('#platos'));
 }
 
 /* ---------- Carta ---------- */
 $('#lista').innerHTML = CARTA.map(c => `<section class="categoria${c.foto ? '' : ' sin-foto'}" id="c-${c.id}">${c.foto ? `<img src="fotos/${c.foto}.webp" alt="" loading="lazy">` : ''}
-  <div><h2>${seguro(c.t)}</h2>${c.nota ? `<p class="nota">${seguro(c.nota)}</p>` : ''}<ul>${c.items.map(([n, p, d, img]) =>
-    `<li data-t="${seguro(plano([n, d, c.t, c.nota].join(' ')))}">${img ? `<img src="${seguro(img)}" alt="" loading="lazy">` : ''}<b>${seguro(n)}</b><span class="precio">${precio(p)}</span>${d ? `<small>${seguro(d)}</small>` : ''}</li>`).join('')}</ul></div></section>`).join('');
+  <div><h2>${seguro(c.t)}</h2>${c.nota ? `<p class="nota">${seguro(c.nota)}</p>` : ''}<ul>${c.items.map(([n, p, d], k) =>
+    `<li data-t="${seguro(plano([n, d, c.t, c.nota].join(' ')))}" data-k="${k}"><button class="ver" type="button">${seguro(n)}</button><span class="precio">${precio(p)}</span>${d ? `<small>${seguro(d)}</small>` : ''}</li>`).join('')}</ul></div></section>`).join('');
+$('#lista').onclick = e => {
+  const li = e.target.closest('.ver')?.closest('li'); if (!li) return;
+  const c = CARTA.find(c => 'c-' + c.id === li.closest('.categoria').id); verPlato(c.items[li.dataset.k], c.nota);
+};
 $('#chips').innerHTML = CARTA.map(c => `<a href="#carta/${c.id}">${seguro(c.t)}</a>`).join('');
 $('#buscar').oninput = e => {
   const q = plano(e.target.value.trim()).split(/\s+/);

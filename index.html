@@ -13,7 +13,7 @@
 <link rel="icon" href="icono.svg?v=3" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@1,500&family=Montserrat:wght@500;600;700&family=Petit+Formal+Script&family=Playfair+Display:ital,wght@1,400;1,500&display=swap">
-<link rel="stylesheet" href="estilos.css?v=3">
+<link rel="stylesheet" href="estilos.css?v=4">
 <link id="datos-panel" rel="preload" as="script" href="https://panel.matias-medinam26.workers.dev/l/vals/datos.js">
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -63,9 +63,12 @@
   </div></div>
 
   <div class="ancho almuerzo" id="c-almuerzo" hidden>
-    <div><h2>Almuerzo de hoy</h2><p class="bajada">Se sirve de 12:00 a 16:00. Cambia todos los días, así que mejor llegar temprano.</p>
-      <div class="botones"><a class="boton" data-wa="¡Hola! Quiero reservar almuerzo para hoy" target="_blank" rel="noopener">Reservar por WhatsApp</a></div></div>
-    <div class="comanda"><div class="papel"><p class="fecha" id="fecha"></p><ul id="platos"></ul><p class="incluye" id="incluye"></p><p class="total" id="total"></p></div></div>
+    <svg aria-hidden="true"><use href="#taza"/></svg>
+    <h2>Almuerzo de hoy</h2><p class="fecha" id="fecha"></p>
+    <ul id="platos"></ul>
+    <p class="incluye" id="incluye"></p><p class="total" id="total"></p>
+    <p class="hora">Se sirve de 12:00 a 16:00. Cambia todos los días, así que mejor llegar temprano.</p>
+    <a class="boton" data-wa="¡Hola! Quiero reservar almuerzo para hoy" target="_blank" rel="noopener">Reservar por WhatsApp</a>
   </div>
 
   <div class="ancho bloque">
@@ -89,7 +92,7 @@
 </section>
 
 <section class="apartado" id="carta">
-  <div class="cabeza"><img src="fotos/lomo-pobre.webp" alt="" loading="lazy" style="--y:60%"><div class="ancho"><h1>La carta</h1><p class="bajada">De un espresso a una parrilla para cuatro.</p></div></div>
+  <div class="cabeza"><img src="fotos/lomo-pobre.webp" alt="" loading="lazy" style="--y:60%"><div class="ancho"><h1>La carta</h1><p class="bajada">De un espresso a una parrilla para cuatro. Toca un plato para verlo en grande.</p></div></div>
   <div class="buscador"><div class="ancho">
     <label for="buscar" class="oculto">Buscar en la carta</label><input id="buscar" type="search" placeholder="Busca palta, Nutella…" autocomplete="off">
     <div class="chips" id="chips" role="navigation" aria-label="Categorías"></div>
@@ -150,6 +153,8 @@
 </section>
 </main>
 
+<dialog id="plato" aria-labelledby="plato-n"><button class="cerrar" type="button" aria-label="Cerrar">✕</button><div class="vista" id="plato-foto"></div><div class="datos" id="plato-datos"></div></dialog>
+
 <footer><div class="ancho">
   <svg aria-hidden="true"><use href="#taza"/></svg>
   <p class="grande">Mientras haya ilusión, seguiremos bailando.</p>
@@ -161,7 +166,7 @@
 (async () => {
   const cargar = src => new Promise(r => { const s = document.createElement('script'); s.onload = s.onerror = r; s.src = src; document.body.append(s); });
   await Promise.race([cargar(document.getElementById('datos-panel').href), new Promise(r => setTimeout(r, 3000))]);
-  for (const f of ['carta.js?v=2', 'script.js?v=2', 'paginas.js?v=2']) await cargar(f);
+  for (const f of ['carta.js?v=2', 'script.js?v=3', 'paginas.js?v=2']) await cargar(f);
   window.HORARIO = window.DATOS?.horario || {dias:["10:30 - 21:30","10:30 - 21:30","10:30 - 21:30","10:30 - 21:30","10:30 - 22:00","15:00 - 22:00","15:00 - 21:30"],fuente:"Instagram del local, 29-12-2026"};
   cargar('horario.js');
 })();
