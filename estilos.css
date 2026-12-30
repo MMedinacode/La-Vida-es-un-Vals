@@ -59,17 +59,23 @@ nav a:hover,nav a[aria-current]{color:var(--neon)}
 /* Rueda del zodiaco */
 .zodiaco{color:var(--crema);background:linear-gradient(in oklab,var(--noche),var(--cacao) 34%,var(--cacao) 74%,var(--tarde) 91%,var(--crema));padding-block:30px 190px}
 .zodiaco .ancho{display:grid;gap:34px;justify-items:center}
-.rueda{--r:min(36vw,158px);position:relative;width:calc(var(--r)*2 + 52px);aspect-ratio:1;display:grid;place-items:center}
+.rueda{--r:min(37vw,158px);position:relative;width:calc(var(--r)*2 + 52px);aspect-ratio:1;display:grid;place-items:center}
 .rueda::before{content:"";position:absolute;inset:26px;border:2px dashed rgb(255 185 56/.4);border-radius:50%}
-.rueda ul{--giro:0deg;list-style:none;margin:0;padding:0;position:absolute;inset:0;transition:--giro .9s var(--suelta)}
-.rueda li{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;--a:calc(var(--i)*30deg + var(--giro));transform:rotate(var(--a)) translateY(calc(var(--r)*-1)) rotate(calc(var(--a)*-1))}
-.rueda button{width:48px;height:48px;border-radius:50%;border:2px solid rgb(255 185 56/.45);background:var(--cacao);color:var(--miel);font:1.5rem/1 "Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",sans-serif;cursor:pointer;transition:background .2s,color .2s,scale .3s var(--suelta)}
+.rueda ul{--giro:0deg;z-index:1;list-style:none;margin:0;padding:0;position:absolute;inset:0;transition:--giro .9s var(--suelta)}
+.rueda li{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;--a:calc(var(--i)*30deg + var(--giro));transform:rotate(var(--a)) translateY(calc(var(--r)*-1)) rotate(calc(var(--a)*-1))}
+.rueda button{width:44px;height:44px;border-radius:50%;border:2px solid rgb(255 185 56/.45);background:var(--cacao);color:var(--miel);font:1.5rem/1 "Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",sans-serif;cursor:pointer;transition:background .2s,color .2s,scale .3s var(--suelta)}
 .rueda button:hover{background:#4b2712}
 .rueda button[aria-pressed=true]{background:var(--neon);color:#2a1503;scale:1.22;box-shadow:0 0 24px rgb(255 157 0/.7)}
-.vaso{width:calc(var(--r)*1.02);overflow:visible}
-.batido{fill:var(--batido);transition:fill .5s}.salsa{fill:var(--salsa);transition:fill .5s}
-.adorno{animation:caer .55s var(--suelta) both}
-@keyframes caer{from{opacity:0;transform:translateY(-34px)}}
+/* Milkshake: fotos encimadas. El vaso vacío queda fijo; cada sabor se llena encima y sus adornos caen detrás de la crema. */
+.shake{position:relative;width:calc(var(--r)*.98);aspect-ratio:483/690;margin-top:calc(var(--r)*.17);translate:-6% 0}
+.shake>img,.lleno{width:100%;height:100%}
+.shake>img{opacity:.8}
+.shake div{position:absolute;inset:0}
+.lleno{position:relative;animation:llenar 1.05s cubic-bezier(.45,.05,.3,1) both}
+@keyframes llenar{from{clip-path:inset(100% -20% 0)}to{clip-path:inset(-20% -20% 0)}}
+.adorno{position:absolute;max-width:none;translate:-50% -50%;rotate:var(--g);animation:caer .6s calc(.72s + var(--n)*.11s) var(--suelta) both}
+@keyframes caer{0%{opacity:0;transform:translateY(-75%)}35%{opacity:1}72%{transform:translateY(4%)}100%{transform:none}}
+.shake .sale{transition:opacity .45s .3s;opacity:0}
 .ficha{width:100%;max-width:470px}
 .ficha h3{font-size:2.7rem;color:var(--neon);margin-top:26px}
 .fechas{color:#d9c59d;font-weight:600}
@@ -92,6 +98,21 @@ nav a:hover,nav a[aria-current]{color:var(--neon)}
 .cita.chica{margin-top:32px;text-align:left}
 .cita.chica blockquote{font-size:1.45rem;max-width:34ch;margin:0}
 
+/* Almuerzo de hoy: la comanda sale impresa de su ranura */
+.almuerzo{display:grid;gap:34px;padding-block:6px 96px;scroll-margin-top:90px}
+.comanda{position:relative;width:100%;max-width:520px;margin-inline:auto;padding-top:9px;overflow:clip;overflow-clip-margin:0;filter:drop-shadow(0 14px 22px rgb(42 24 12/.2))}
+.comanda::before{content:"";position:absolute;inset:0 0 auto;height:18px;border-radius:9px;background:var(--cacao);box-shadow:inset 0 -5px 0 #120804;z-index:0}
+.papel{position:relative;margin-inline:18px;padding:30px 24px 40px;background:#fffdf7;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/18px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/18px 100%}
+.fecha{font:400 1.7rem/1.1 "Oleo Script",serif;color:#93480a}.fecha::first-letter{text-transform:uppercase}
+.papel ul{list-style:none;margin:14px 0 0;padding:0}
+.papel li{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:2px dashed var(--linea)}
+.papel li>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.papel li b{display:block;font-size:1.12rem;line-height:1.3}.papel small{display:block;font-size:.95rem;line-height:1.4;color:var(--suave);margin-top:2px}
+.papel li img{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none}
+.incluye{padding-top:14px;border-top:2px dashed var(--linea);color:var(--suave);font-weight:600}
+.total{font-size:2.2rem;line-height:1;font-weight:700;margin-top:14px;font-variant-numeric:tabular-nums}
+.js .papel{transform:translateY(calc(-100% - 20px))}.js .impresa .papel{transform:none;transition:transform 1.7s steps(15)}
+
 /* Cabeza de los demás apartados: su foto se funde en cacao, atardecer y crema */
 .cabeza{position:relative;isolation:isolate;overflow:clip;display:grid;align-items:end;min-height:430px;padding:120px 0 150px;color:var(--crema);background:linear-gradient(in oklab,var(--noche),var(--cacao) 55%,var(--cacao) 66%,var(--tarde) 86%,var(--crema))}
 .cabeza picture{display:contents}
@@ -113,6 +134,7 @@ input::placeholder{color:#806552;opacity:1}
 .categoria li{display:grid;grid-template-columns:1fr auto;gap:2px 18px;align-content:start;padding:14px 0;border-bottom:1px solid var(--linea)}
 .categoria b{font-weight:700;overflow-wrap:anywhere}
 .precio{font-weight:700;color:#93480a;font-variant-numeric:tabular-nums;white-space:nowrap}.precio i{font-style:normal;opacity:.5}
+.categoria li>img{grid-column:1/-1;width:100%;max-width:220px;aspect-ratio:4/3;object-fit:cover;border-radius:14px;margin-bottom:8px}
 .categoria small{grid-column:1/-1;font-size:.95rem;line-height:1.45;color:var(--suave);max-width:52ch}
 .nada{padding-block:30px}.nada:not(:empty){min-height:40vh;font-size:1.1rem}
 
@@ -151,6 +173,7 @@ footer p+p{margin-top:16px}footer a{display:inline-block;padding-block:10px}
   .zodiaco .ancho{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}
   .rueda{--r:min(19vw,225px)}
   .rueda li{width:58px;height:58px;margin:-29px}.rueda button{width:58px;height:58px;font-size:1.9rem}
+  .almuerzo{grid-template-columns:1fr 1fr;gap:64px;align-items:center}
   .mosaico{grid-template-columns:repeat(4,1fr);grid-auto-rows:280px;gap:16px}
   .mosaico li:first-child{grid-column:span 2;grid-row:span 2}.mosaico b{font-size:1.8rem}
   .par{grid-template-columns:1fr 1fr;gap:64px;align-items:center}

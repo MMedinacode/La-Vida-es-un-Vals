@@ -1,7 +1,8 @@
 // Carta tomada del PDF que La Vida es un Vals enlaza en su Instagram (leída el 29-12-2026).
 // Cada producto: [nombre, precio, detalle]. Si hay dos precios, son [simple, doble].
-const CARTA = [
-  // Los 12 signos van en orden zodiacal: la rueda de la portada los toma por posición.
+// Es la carta de respaldo: si el panel responde, manda la suya (ver script.js).
+const CARTA_BASE = [
+  // La rueda de la portada busca cada milkshake por el nombre del signo.
   { id: 'milkshakes', t: 'Milkshakes zodiacales', foto: 'milkshake-azul', nota: 'Uno para cada signo.', items: [
     ['Aries', 7900, 'Vainilla con un toque de canela, salsa de frambuesa y galletas de oblea'],
     ['Tauro', 7900, 'Pie de limón, leche condensada y un trozo de pie de limón'],
